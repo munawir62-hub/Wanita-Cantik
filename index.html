@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kurikulum Wanita Agung | Dashboard Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF8F5',
+                        sand: '#E8E1D5',
+                        terracotta: '#B6735E',
+                        sage: '#7A8B76',
+                        charcoal: '#2C3539',
+                        textlight: '#5A6268'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #FAF8F5; color: #2C3539; }
+        h1, h2, h3, .font-serif { font-family: '"Playfair Display"', serif; }
+        .chart-container { position: relative; width: 100%; max-width: 650px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 400px; } }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .tab-btn { transition: all 0.3s ease; border: 1px solid #E8E1D5; }
+        .tab-btn.active { background-color: #B6735E; color: white; border-color: #B6735E; box-shadow: 0 4px 10px rgba(182, 115, 94, 0.2); }
+        .tab-btn:hover:not(.active) { background-color: #E8E1D5; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #B6735E; cursor: pointer; margin-top: -8px; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #E8E1D5; border-radius: 2px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FAF8F5; }
+        ::-webkit-scrollbar-thumb { background: #D0C8B8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B6735E; }
+    </style>
+</head>
+<body class="antialiased selection:bg-terracotta selection:text-white">
+
+    <!-- Chosen Palette: Warm Neutrals (Cream #FAF8F5, Sand #E8E1D5, Terracotta #B6735E, Sage Green #7A8B76, Charcoal #2C3539) -->
+    <!-- Application Structure Plan: The SPA is structured logically for exploration: 1) A Hero section with a problem-statement bar chart establishing the need for resilience. 2) A 'Core Mentality Explorer' (Interactive tabs) allowing users to dynamically load the 5 thematic pillars of the report without overwhelming scroll length. 3) An 'Interactive Resilience Assessment' (Radar chart) to transform the report's passive advice into active self-reflection. 4) A synthesis/conclusion. This dashboard layout was chosen because it chunks dense psychological and theological text into manageable, thematic interactive blocks. -->
+    <!-- Visualization & Content Choices: 1. Problem Statement -> Bar Chart (Goal: Set context. Method: Chart.js Bar. Justification: Shows relative frequency of marital stressors logically). 2. 5 Core Mentalities -> Interactive Tabbed Cards (Goal: Organize & Inform. Method: HTML/JS dynamic updates. Justification: Prevents text fatigue, groups Naqli/Aqli by theme). 3. Self-Assessment -> Radar Chart (Goal: Synthesize & Relate. Method: Chart.js Radar + Sliders. Justification: Visually maps the user's perceived strength against the 5 ideal traits from the report). Confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="fixed w-full z-50 glass-panel border-b border-sand top-0">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center gap-2">
+                    <span class="text-2xl">👑</span>
+                    <span class="font-serif font-bold text-xl text-charcoal tracking-wide">Wanita Agung</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#mukaddimah" class="text-sm font-medium text-textlight hover:text-terracotta transition">Mukaddimah</a>
+                    <a href="#eksplorasi" class="text-sm font-medium text-textlight hover:text-terracotta transition">5 Pilar Mentalitas</a>
+                    <a href="#refleksi" class="text-sm font-medium text-textlight hover:text-terracotta transition">Refleksi Diri</a>
+                    <a href="#sintesis" class="text-sm font-medium text-textlight hover:text-terracotta transition">Sintesis</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-12">
+        <section id="mukaddimah" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h1 class="text-4xl md:text-5xl font-serif font-bold text-charcoal leading-tight mb-6">Kurikulum Wanita Agung</h1>
+                <p class="text-lg md:text-xl text-textlight mb-4">Siap Menjadi Istri Tangguh (<span class="italic text-terracotta font-medium">Resilient</span>) dalam Berbagai Keadaan.</p>
+                <div class="w-24 h-1 bg-sage mx-auto rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center mt-12">
+                <div class="space-y-6 text-charcoal">
+                    <h2 class="text-2xl font-serif font-semibold">Mengapa Pernikahan Goyah?</h2>
+                    <p class="leading-relaxed">Pernikahan sering digambarkan sebagai pelabuhan tenang. Namun, ia adalah proses menyatukan dua visi untuk mengarungi ombak kehidupan. Banyak pernikahan modern runtuh pada tahun-tahun awal <strong>bukan karena kurangnya cinta</strong>, melainkan karena <strong>ketidaksiapan mental</strong> saat keadaan eksternal berubah drastis.</p>
+                    <p class="leading-relaxed">Kajian ini membongkar "Kurikulum Kehidupan" para wanita agung sejarah Islam. Tujuannya adalah membentuk karakter istri yang adaptif dan kokoh sebagai pilar ketenangan di bawah naungan syariat.</p>
+                    <div class="p-4 bg-sand rounded-lg border-l-4 border-terracotta">
+                        <p class="text-sm italic text-charcoal font-medium">"Visualisasi di samping merepresentasikan simulasi faktor pemicu stres utama dalam awal pernikahan modern, menyoroti urgensi kesiapan mental yang akan kita pelajari."</p>
+                    </div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl">
+                    <h3 class="text-center text-sm font-semibold text-textlight uppercase tracking-wider mb-4">Simulasi Faktor Pengguncang Pernikahan</h3>
+                    <div class="chart-container">
+                        <canvas id="problemChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="eksplorasi" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="mb-10 text-center max-w-4xl mx-auto">
+                <h2 class="text-3xl font-serif font-bold text-charcoal mb-4">Eksplorasi 5 Pilar Mentalitas (Core Mentality)</h2>
+                <p class="text-textlight leading-relaxed">Bagian ini merupakan inti dari modul Kurikulum Wanita Agung. Pilih tombol studi kasus di bawah ini untuk mempelajari bagaimana tokoh-tokoh teladan menghadapi berbagai krisis spesifik. Setiap bagian menyajikan kutipan, sikap utama, serta analisis teologis (Naqli) dan psikologis (Aqli).</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8">
+                <div class="w-full lg:w-1/3 flex flex-col gap-3" id="tab-buttons">
+                    <button onclick="changeTab('finansial', this)" class="tab-btn active text-left px-5 py-4 rounded-xl flex items-center justify-between group">
+                        <div>
+                            <span class="block text-sm text-gray-500 group-hover:text-current mb-1">Pilar 1</span>
+                            <span class="font-semibold text-lg">Ujian Finansial</span>
+                        </div>
+                        <span class="text-2xl">💰</span>
+                    </button>
+                    <button onclick="changeTab('mental', this)" class="tab-btn bg-white text-left px-5 py-4 rounded-xl flex items-center justify-between group">
+                        <div>
+                            <span class="block text-sm text-gray-500 mb-1">Pilar 2</span>
+                            <span class="font-semibold text-lg">Krisis Mental Suami</span>
+                        </div>
+                        <span class="text-2xl">🧠</span>
+                    </button>
+                    <button onclick="changeTab('domestik', this)" class="tab-btn bg-white text-left px-5 py-4 rounded-xl flex items-center justify-between group">
+                        <div>
+                            <span class="block text-sm text-gray-500 mb-1">Pilar 3</span>
+                            <span class="font-semibold text-lg">Krisis Domestik</span>
+                        </div>
+                        <span class="text-2xl">🏠</span>
+                    </button>
+                    <button onclick="changeTab('sosial', this)" class="tab-btn bg-white text-left px-5 py-4 rounded-xl flex items-center justify-between group">
+                        <div>
+                            <span class="block text-sm text-gray-500 mb-1">Pilar 4</span>
+                            <span class="font-semibold text-lg">Fitnah Sosial</span>
+                        </div>
+                        <span class="text-2xl">🗣️</span>
+                    </button>
+                    <button onclick="changeTab('lingkungan', this)" class="tab-btn bg-white text-left px-5 py-4 rounded-xl flex items-center justify-between group">
+                        <div>
+                            <span class="block text-sm text-gray-500 mb-1">Pilar 5</span>
+                            <span class="font-semibold text-lg">Lingkungan Sulit</span>
+                        </div>
+                        <span class="text-2xl">🛡️</span>
+                    </button>
+                </div>
+
+                <div class="w-full lg:w-2/3">
+                    <div id="content-display" class="glass-panel p-8 rounded-2xl min-h-[500px]">
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="refleksi" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 bg-white/40 rounded-3xl mt-12">
+            <div class="mb-10 text-center max-w-4xl mx-auto">
+                <h2 class="text-3xl font-serif font-bold text-charcoal mb-4">Refleksi Diri: Profil Resiliensi</h2>
+                <p class="text-textlight leading-relaxed">Teori membutuhkan internalisasi. Gunakan instrumen interaktif di bawah ini untuk merefleksikan kesiapan mental Anda saat ini berdasarkan 5 karakter utama wanita agung. Geser slider untuk melihat bagaimana profil resiliensi Anda terbentuk pada grafik radar. Tujuan visualisasi ini adalah memetakan area yang membutuhkan penguatan *tafaqquh fidh-diin* lebih lanjut.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="glass-panel p-6 rounded-2xl">
+                    <div class="chart-container">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="space-y-6 p-6 glass-panel rounded-2xl">
+                    <h3 class="text-xl font-serif font-semibold text-terracotta border-b border-sand pb-2">Sesuaikan Profil Anda</h3>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-charcoal">Qana'ah & Izzah (Finansial)</label>
+                            <span id="val1" class="text-sm text-terracotta font-bold">50%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" oninput="updateRadar(0, this.value, 'val1')">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-charcoal">Validasi & Empati (Mental Suami)</label>
+                            <span id="val2" class="text-sm text-terracotta font-bold">50%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" oninput="updateRadar(1, this.value, 'val2')">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-charcoal">Regulasi Emosi (Krisis Domestik)</label>
+                            <span id="val3" class="text-sm text-terracotta font-bold">50%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" oninput="updateRadar(2, this.value, 'val3')">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-charcoal">Iffah & Kecerdasan (Fitnah Sosial)</label>
+                            <span id="val4" class="text-sm text-terracotta font-bold">50%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" oninput="updateRadar(3, this.value, 'val4')">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <label class="text-sm font-medium text-charcoal">Independensi Iman (Lingkungan)</label>
+                            <span id="val5" class="text-sm text-terracotta font-bold">50%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="50" oninput="updateRadar(4, this.value, 'val5')">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sintesis" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-serif font-bold text-charcoal mb-4">Sintesis & Kesimpulan</h2>
+                <div class="w-16 h-1 bg-terracotta mx-auto rounded-full"></div>
+            </div>
+
+            <div class="bg-charcoal text-cream p-8 md:p-10 rounded-3xl relative overflow-hidden shadow-xl">
+                <div class="absolute top-0 right-0 opacity-10 text-9xl transform translate-x-4 -translate-y-4">📖</div>
+                
+                <p class="text-lg leading-relaxed mb-6 relative z-10">
+                    Tidak ada satu pun fase sulit atau dinamika dalam rumah tangga modern yang tidak memiliki "cetak biru" (*blueprint*) keteladanannya dalam sejarah Islam.
+                </p>
+                
+                <ul class="space-y-3 mb-8 relative z-10 text-sand">
+                    <li class="flex items-start gap-3"><span class="text-terracotta">▶</span> Sulit ekonomi? Teladani <strong>Fatimah & Asma</strong>.</li>
+                    <li class="flex items-start gap-3"><span class="text-terracotta">▶</span> Suami krisis mental? Teladani <strong>Khadijah</strong>.</li>
+                    <li class="flex items-start gap-3"><span class="text-terracotta">▶</span> Krisis domestik darurat? Teladani <strong>Ummu Sulaim & Ummu Salamah</strong>.</li>
+                    <li class="flex items-start gap-3"><span class="text-terracotta">▶</span> Diserang fitnah? Teladani <strong>Aisyah & Maryam</strong>.</li>
+                    <li class="flex items-start gap-3"><span class="text-terracotta">▶</span> Lingkungan toksik? Teladani <strong>Asiyah</strong>.</li>
+                </ul>
+
+                <div class="bg-white/10 p-6 rounded-xl relative z-10 border border-white/20">
+                    <h4 class="font-serif text-terracotta font-bold text-xl mb-3">Call to Action</h4>
+                    <p class="text-sm md:text-base">Jadikan kisah-kisah wanita agung ini bukan sekadar dongeng masa lalu, melainkan <strong>metodologi berpikir (mindset)</strong> yang otomatis aktif saat badai menerpa rumah tangga Anda.</p>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center max-w-2xl mx-auto">
+                <span class="text-4xl text-terracotta opacity-50 block mb-4">"</span>
+                <p class="text-xl font-serif font-medium text-charcoal italic leading-relaxed">
+                    Keshalihan sejati tidak diuji saat keadaan baik-baik saja. Keindahannya justru memancar bersinar saat badai datang menghantam, dan ia memilih untuk tetap bertahan, menguatkan, serta berjalan tegap di atas syariat.
+                </p>
+                <p class="mt-6 text-sm font-bold text-sage uppercase tracking-widest">— Majelis Ilmu Muslimah Tangguh</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-charcoal text-sand py-8 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-sm opacity-70">© SPA Kurikulum Wanita Agung. Dibangun untuk keperluan edukasi dan dakwah.</p>
+        </div>
+    </footer>
+
+    <script>
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#5A6268';
+
+        const ctxProblem = document.getElementById('problemChart').getContext('2d');
+        const problemChart = new Chart(ctxProblem, {
+            type: 'bar',
+            data: {
+                labels: ['Ekonomi/Finansial', 'Ego & Komunikasi', 'Campur Tangan Luar', 'Krisis Mental Pasangan'],
+                datasets: [{
+                    label: 'Tingkat Guncangan (%)',
+                    data: [85, 75, 60, 50],
+                    backgroundColor: ['#B6735E', '#7A8B76', '#D0C8B8', '#E8E1D5'],
+                    borderWidth: 0,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#2C3539',
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) { return context.parsed.y + '% Kasus'; }
+                        }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' }, border: { display: false } },
+                    x: { grid: { display: false }, border: { display: false }, ticks: { font: { size: 11 } } }
+                }
+            }
+        });
+
+        const contentData = {
+            'finansial': {
+                title: 'Menghadapi Ujian Finansial & Kelelahan Fisik',
+                quote: 'Ketika ruang materi menyempit, luaskanlah ruang syukur dan kesabaran di dalam dada.',
+                tokoh: 'Fatimah az-Zahra r.a. & Asma binti Abu Bakar r.a.',
+                sikap: [
+                    '<strong>Qana\'ah:</strong> Merasa cukup dengan yang halal dan ada.',
+                    '<strong>Menjaga Izzah:</strong> Tidak merendahkan wibawa suami di depan umum.',
+                    '<strong>Anti-Komparasi:</strong> Menutup mata dari standar mewah orang lain.'
+                ],
+                naqli: 'QS. Al-Insyirah [94]: 5 — "Karena sesungguhnya sesudah kesulitan itu ada kemudahan." (Juga riwayat tasbih Fatimah sebelum tidur).',
+                aqli: 'Finansial berputar. Menuntut di luar batas memicu burnout dan jalan haram. Merahasiakan kondisi dapur menjaga ego suami dan harmoni mertua.'
+            },
+            'mental': {
+                title: 'Menghadapi Krisis Mental Suami ("Safe Space")',
+                quote: 'Rumah terbaik adalah yang paling tenang jiwanya saat sang suami pulang membawa penatnya dunia.',
+                tokoh: 'Khadijah binti Khuwaylid r.a.',
+                sikap: [
+                    '<strong>Pelabuhan Teduh:</strong> Menenangkan fisik serta batin suami.',
+                    '<strong>Validasi Emosi:</strong> Tidak menghakimi kelaki-lakiannya saat rapuh.',
+                    '<strong>Kepercayaan Penuh:</strong> Yakin pada potensi suami bangkit kembali.'
+                ],
+                naqli: 'QS. Ar-Rum [30]: 21 — Konsep sakinah (ketenteraman). Kisah Khadijah menenangkan Rasulullah SAW dari Gua Hira.',
+                aqli: 'Ego pria rapuh saat gagal. Jika istri panik atau menyudutkan, suami kehilangan jangkar emosional terakhir dan komunikasi tersumbat.'
+            },
+            'domestik': {
+                title: 'Manajemen Krisis Domestik & Komunikasi',
+                quote: 'Kebijaksanaan tidak diuji saat tenang, melainkan saat badai domestik datang tiba-tiba.',
+                tokoh: 'Ummu Sulaim r.a. & Ummu Salamah r.a.',
+                sikap: [
+                    '<strong>Regulasi Emosi:</strong> Kontrol histeria saat krisis darurat.',
+                    '<strong>Timing Komunikasi:</strong> Tahu kapan bicara dan kapan diam.',
+                    '<strong>Rekan Solutif:</strong> Menawarkan jalan keluar, bukan kepanikan.'
+                ],
+                naqli: 'Hadis Muslim: Ummu Sulaim menunda kabar wafat anaknya hingga Abu Thalhah tenang dan kenyang, menggunakan analogi titipan.',
+                aqli: 'Otak lelah ada di mode fight-or-flight. Memastikan fisik suami terpenuhi sebelum diskusi berat adalah strategi komunikasi tingkat tinggi.'
+            },
+            'sosial': {
+                title: 'Menghadapi Fitnah Sosial & Ujian Hubungan',
+                quote: 'Kebenaran butuh kesucian sikap dan ketenangan jiwa bersandar pada Allah, bukan suara keras.',
+                tokoh: 'Aisyah binti Abu Bakar r.a. & Maryam binti Imran',
+                sikap: [
+                    '<strong>Iffah & Muru\'ah:</strong> Menjaga kehormatan diri.',
+                    '<strong>Saring Sebelum Sharing:</strong> Tidak terprovokasi desas-desus.',
+                    '<strong>Intelektualitas:</strong> Tambah ilmu agar tak mudah dimanipulasi.'
+                ],
+                naqli: 'QS. An-Nur [24]: 11 — Pembersihan nama Aisyah dari berita bohong (Haditsul Ifki).',
+                aqli: 'Batas privasi domestik kini kabur. Tanpa kecerdasan digital dan saringan informasi, rumah tangga hancur karena asumsi dan overthinking.'
+            },
+            'lingkungan': {
+                title: 'Menghadapi Ketidakidealan Pasangan/Lingkungan',
+                quote: 'Surgamu tanggung jawabmu. Keshalihanmu tidak digadaikan oleh keburukan orang sekitarmu.',
+                tokoh: 'Asiyah binti Muzahim',
+                sikap: [
+                    '<strong>Independensi Iman:</strong> Ibadah adalah tanggung jawab pribadi.',
+                    '<strong>Keteguhan Prinsip:</strong> Tetap taat meski di lingkungan toksik.',
+                    '<strong>Fokus Kontrol Diri:</strong> Fokus pada amal pribadi, bukan meratapi takdir.'
+                ],
+                naqli: 'QS. At-Tahrim [66]: 11 — Doa Asiyah memohon dibangunkan rumah di surga dan dijauhkan dari kezaliman Fir\'aun.',
+                aqli: 'Kita tak bisa 100% kontrol orang lain. Meletakkan standar iman/bahagia pada sikap suami memicu depresi (emotional dependency).'
+            }
+        };
+
+        function renderContent(key) {
+            const data = contentData[key];
+            const html = `
+                <div class="fade-in">
+                    <span class="inline-block px-3 py-1 bg-sand text-terracotta text-xs font-bold rounded-full mb-4 tracking-wider uppercase">Tokoh: ${data.tokoh}</span>
+                    <h3 class="text-2xl font-serif font-bold text-charcoal mb-4">${data.title}</h3>
+                    <blockquote class="text-lg italic text-sage border-l-4 border-sage pl-4 py-1 mb-6 bg-white/50 rounded-r-lg">
+                        "${data.quote}"
+                    </blockquote>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-bold text-charcoal flex items-center gap-2 mb-3"><span class="text-terracotta">✦</span> Sikap Utama</h4>
+                        <ul class="space-y-2 text-charcoal/80 ml-6 list-disc marker:text-sand">
+                            ${data.sikap.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+                        <div class="bg-white/60 p-5 rounded-xl border border-sand shadow-sm">
+                            <h4 class="font-bold text-sage mb-2 flex items-center gap-2"><span>📖</span> Dalil Naqli</h4>
+                            <p class="text-sm leading-relaxed">${data.naqli}</p>
+                        </div>
+                        <div class="bg-white/60 p-5 rounded-xl border border-sand shadow-sm">
+                            <h4 class="font-bold text-terracotta mb-2 flex items-center gap-2"><span>🧠</span> Dalil Aqli</h4>
+                            <p class="text-sm leading-relaxed">${data.aqli}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('content-display').innerHTML = html;
+        }
+
+        function changeTab(key, btnElement) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'text-white');
+                btn.classList.add('bg-white');
+                btn.querySelector('span.text-sm').classList.remove('text-current');
+                btn.querySelector('span.text-sm').classList.add('text-gray-500');
+            });
+            btnElement.classList.add('active', 'text-white');
+            btnElement.classList.remove('bg-white');
+            btnElement.querySelector('span.text-sm').classList.remove('text-gray-500');
+            btnElement.querySelector('span.text-sm').classList.add('text-current');
+            
+            renderContent(key);
+        }
+
+        renderContent('finansial');
+
+        const ctxRadar = document.getElementById('radarChart').getContext('2d');
+        const radarData = [50, 50, 50, 50, 50];
+        const radarChart = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: ['Qana\'ah', 'Empati', 'Regulasi', 'Iffah', 'Independensi'],
+                datasets: [{
+                    label: 'Profil Resiliensi',
+                    data: radarData,
+                    backgroundColor: 'rgba(182, 115, 94, 0.3)',
+                    borderColor: '#B6735E',
+                    pointBackgroundColor: '#7A8B76',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#7A8B76',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0,0,0,0.1)' },
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        pointLabels: { font: { size: 12, family: "'Inter', sans-serif" }, color: '#2C3539' },
+                        ticks: { display: false, min: 0, max: 100 }
+                    }
+                },
+                plugins: { legend: { display: false }, tooltip: { enabled: false } }
+            }
+        });
+
+        function updateRadar(index, value, textId) {
+            document.getElementById(textId).innerText = value + '%';
+            radarChart.data.datasets[0].data[index] = parseInt(value);
+            radarChart.update();
+        }
+    </script>
+</body>
+</html>
